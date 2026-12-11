@@ -1,0 +1,12 @@
+{
+  "name": "turing-machine-visualizer",
+  "version": "1.0.0",
+  "description": "Interactive Turing Machine problem animator with step-by-step explanations and Alan Turing history page. Developed by Gururaj Surampalli.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test_tm.js"
+  },
+  "author": "Gururaj Surampalli",
+  "license": "MIT"
+}

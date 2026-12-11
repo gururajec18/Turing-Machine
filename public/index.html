@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turing Machine Studio — Animator &amp; Alan Turing History</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#simulator" class="brand" id="brand-link">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <rect x="2" y="9" width="28" height="14" rx="3" stroke="currentColor" stroke-width="2" />
+            <line x1="11.3" y1="9" x2="11.3" y2="23" stroke="currentColor" stroke-width="1.6" />
+            <line x1="20.7" y1="9" x2="20.7" y2="23" stroke="currentColor" stroke-width="1.6" />
+            <path d="M16 3L19.5 8H12.5L16 3Z" fill="var(--accent)" />
+            <circle cx="16" cy="16" r="2.3" fill="var(--accent)" />
+          </svg>
+        </span>
+        <span>
+          <strong>Turing Machine Studio</strong>
+          <small>Computability &amp; Legacy</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button class="nav-tab active" data-page="simulator" id="nav-simulator">
+          <span class="nav-dot"></span>
+          TM Animator &amp; Problems
+        </button>
+        <button class="nav-tab" data-page="alan-turing" id="nav-alan-turing">
+          <span class="nav-dot"></span>
+          Alan Turing &amp; History
+        </button>
+      </nav>
+
+      <div class="header-meta">
+        <div class="visitor-pill" title="Live count of users who visited this web application">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Visitors: <strong id="unique-visitors-count">—</strong></span>
+          <span class="sep">·</span>
+          <span>Visits: <strong id="total-visits-count">—</strong></span>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle Light / Dark Mode">
+          ◐
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== PAGE 1: SIMULATOR ==================== -->
+    <section id="page-simulator" class="page-section active" aria-labelledby="sim-heading">
+      <div class="page-intro">
+        <div>
+          <span class="eyebrow">Interactive Automata Workbench</span>
+          <h1 id="sim-heading">Turing Machine Problem Animator</h1>
+          <p class="subtitle">
+            Select a classic computability problem, watch the infinite tape and read/write head animate step by step,
+            and inspect plain-English explanations for every transition.
+          </p>
+        </div>
+      </div>
+
+      <!-- Problem Picker -->
+      <div class="problem-grid" id="problem-grid" role="tablist" aria-label="Turing Machine Problems"></div>
+
+      <!-- Selected Problem Overview & Solution Strategy -->
+      <div class="card problem-brief">
+        <div class="brief-top">
+          <div>
+            <div class="brief-badges">
+              <span class="badge badge-category" id="problem-category"></span>
+              <span class="badge badge-difficulty" id="problem-difficulty"></span>
+            </div>
+            <h2 id="problem-title"></h2>
+            <p id="problem-statement" class="problem-statement"></p>
+          </div>
+          <div class="formal-tuple" aria-label="Formal 7-Tuple Definition">
+            <div class="tuple-title">Formal 7-Tuple (Q, Σ, Γ, δ, q₀, q<sub>acc</sub>, q<sub>rej</sub>)</div>
+            <div class="tuple-grid" id="formal-tuple-grid"></div>
+          </div>
+        </div>
+
+        <details class="solution-drawer" open>
+          <summary>Solution Strategy &amp; How It Works</summary>
+          <p id="solution-overview"></p>
+        </details>
+      </div>
+
+      <!-- Input & Presets -->
+      <div class="card controls-card">
+        <div class="input-row">
+          <div class="input-group">
+            <label for="tape-input">Initial Tape Input</label>
+            <div class="input-with-btn">
+              <input
+                type="text"
+                id="tape-input"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Enter tape input..."
+              />
+              <button class="btn btn-primary" id="btn-load-input" type="button">Load Tape</button>
+            </div>
+            <small id="input-hint" class="input-hint"></small>
+            <small id="input-error" class="input-error" role="alert"></small>
+          </div>
+
+          <div class="presets-group">
+            <span class="presets-label">Try Presets (with expected solution)</span>
+            <div class="preset-pills" id="preset-pills"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Tape Stage -->
+      <div class="card tape-stage-card">
+        <div class="stage-header">
+          <div class="status-cluster">
+            <span class="status-pill" id="machine-status-pill">Ready</span>
+            <span class="metric-chip">Step: <strong id="metric-step">0</strong></span>
+            <span class="metric-chip">State: <strong id="metric-state">q0</strong></span>
+            <span class="metric-chip">Head Pos: <strong id="metric-head">0</strong></span>
+            <span class="metric-chip">Tape Output: <strong id="metric-tape-out">—</strong></span>
+          </div>
+
+          <div class="playback-controls">
+            <button class="btn btn-ghost" id="btn-reset" type="button" title="Reset to Step 0">↺ Reset</button>
+            <button class="btn btn-ghost" id="btn-back" type="button" title="Step Backward">◀ Back</button>
+            <button class="btn btn-accent" id="btn-play" type="button">▶ Play</button>
+            <button class="btn btn-ghost" id="btn-forward" type="button" title="Step Forward">Step ▶</button>
+            <button class="btn btn-ghost" id="btn-run-all" type="button" title="Run to Halt">⏭ Run to End</button>
+            <label class="speed-control" for="speed-range">
+              <span>Speed</span>
+              <input type="range" id="speed-range" min="80" max="1200" step="40" value="560" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Tape Viewport -->
+        <div class="tape-viewport" aria-live="polite">
+          <div class="head-indicator-bar">
+            <div class="head-carriage" id="head-carriage">
+              <div class="head-badge">
+                <span class="head-state" id="head-state-label">q0</span>
+                <span class="head-read" id="head-read-label">Read: _</span>
+              </div>
+              <div class="head-arrow">▼</div>
+            </div>
+          </div>
+
+          <div class="tape-track" id="tape-track"></div>
+          <div class="tape-legend">
+            <span><code>␣</code> represents an infinite blank cell (<code>_</code>)</span>
+            <span>Tape extends infinitely Left and Right</span>
+          </div>
+        </div>
+
+        <!-- Live Step Explanation Banner -->
+        <div class="step-explanation-box" id="step-explanation-box">
+          <div class="exp-header">
+            <span class="exp-step-tag" id="exp-step-tag">Step 0 — Initial Configuration</span>
+            <code class="exp-rule-pill" id="exp-rule-pill">δ(q₀, input) → ready</code>
+          </div>
+          <p class="exp-text" id="exp-text">
+            Tape initialized. Press Play or Step Forward to begin animating the Turing Machine.
+          </p>
+        </div>
+      </div>
+
+      <!-- Lower Split: Visual Graph + Transition Table + Step Trace Log -->
+      <div class="workbench-grid">
+        <div class="card graph-card">
+          <div class="card-head">
+            <h3>State Transition Diagram</h3>
+            <span class="card-sub">Active state and fired edge highlight live</span>
+          </div>
+          <div class="svg-wrap">
+            <svg id="state-graph-svg" viewBox="0 0 640 270" role="img" aria-label="State Transition Diagram"></svg>
+          </div>
+        </div>
+
+        <div class="card trace-card">
+          <div class="card-head">
+            <h3>Step-by-Step Textual Trace</h3>
+            <button class="btn btn-sm btn-ghost" id="btn-full-trace" type="button">Generate Full Solution Trace</button>
+          </div>
+          <p class="trace-hint">Click any step below to jump directly to that configuration on the tape.</p>
+          <ol class="trace-list" id="trace-list"></ol>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-head">
+          <h3>Transition Function δ(q, read) → (q', write, move)</h3>
+          <span class="card-sub">Complete ruleset with plain-English rationale for every rule</span>
+        </div>
+        <div class="table-scroll">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th>Current State</th>
+                <th>Read</th>
+                <th>Write</th>
+                <th>Move</th>
+                <th>Next State</th>
+                <th>Step Explanation</th>
+              </tr>
+            </thead>
+            <tbody id="rules-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: ALAN TURING & HISTORY ==================== -->
+    <section id="page-alan-turing" class="page-section" aria-labelledby="turing-heading">
+      <div class="turing-hero card">
+        <div class="turing-hero-copy">
+          <span class="eyebrow">Father of Theoretical Computer Science &amp; Artificial Intelligence</span>
+          <h1 id="turing-heading">Alan Mathison Turing (1912–1954)</h1>
+          <p class="hero-lead">
+            Mathematician, logician, cryptanalyst, computer architect, and theoretical biologist.
+            In 1936, at just 23 years old, Alan Turing formalized the concepts of <strong>algorithm</strong> and
+            <strong>computation</strong> with a simple hypothetical strip of tape—laying the mathematical foundation
+            for every digital computer in existence today.
+          </p>
+          <blockquote class="turing-quote">
+            “We can only see a short distance ahead, but we can see plenty there that needs to be done.”
+            <cite>— Alan M. Turing, <em>Computing Machinery and Intelligence</em> (1950)</cite>
+          </blockquote>
+        </div>
+
+        <figure class="turing-portrait-card">
+          <img
+            src="images/alan-turing.jpg"
+            alt="Alan Mathison Turing (1951 portrait)"
+            class="turing-portrait-img"
+          />
+          <figcaption class="turing-portrait-caption">
+            <strong>Alan M. Turing (1951)</strong>
+            <span>1912 · London — Manchester · 1954</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Major Contributions Grid -->
+      <div class="section-header">
+        <h2>How Alan Turing Shaped the Modern World</h2>
+        <p>Six foundational breakthroughs across logic, cryptography, hardware, AI, and biology.</p>
+      </div>
+
+      <div class="contributions-grid">
+        <article class="card contrib-card">
+          <div class="contrib-num">01</div>
+          <h3>The Universal Turing Machine (1936)</h3>
+          <p>
+            Before Turing, machines were built for a single fixed task (like a mechanical calculator).
+            Turing proved that a single <strong>Universal Machine</strong> could read a program encoded on its own tape
+            and simulate <em>any</em> other machine—introducing the <strong>stored-program computer</strong> architecture
+            where data and instructions share the same memory.
+          </p>
+        </article>
+
+        <article class="card contrib-card">
+          <div class="contrib-num">02</div>
+          <h3>Computability &amp; The Halting Problem</h3>
+          <p>
+            To answer David Hilbert’s <em>Entscheidungsproblem</em>, Turing defined what it means for a problem to be
+            effectively computable. He proved via diagonalization that no general algorithm can decide whether an
+            arbitrary program will eventually halt or run forever—establishing the fundamental limits of software verification.
+          </p>
+        </article>
+
+        <article class="card contrib-card">
+          <div class="contrib-num">03</div>
+          <h3>Bletchley Park &amp; Breaking Enigma (1939–1945)</h3>
+          <p>
+            Leading Hut 8 at Bletchley Park, Turing co-designed the <strong>Bombe</strong> electromechanical cryptanalysis
+            machine and invented Bayesian statistical methods (<em>Banburismus</em>) to crack German Naval Enigma ciphers.
+            Historians estimate this work shortened World War II by two years and saved millions of lives.
+          </p>
+        </article>
+
+        <article class="card contrib-card">
+          <div class="contrib-num">04</div>
+          <h3>Stored-Program Hardware: ACE &amp; Manchester</h3>
+          <p>
+            In 1945 at the National Physical Laboratory, Turing authored the detailed engineering blueprint for the
+            <strong>ACE (Automatic Computing Engine)</strong>—incorporating subroutines, hardware floating-point concepts,
+            and instruction pipelining. Later at Manchester, he wrote the programmer’s manual for the Ferranti Mark 1
+            and designed <em>Turochamp</em>, the world’s first chess-playing algorithm.
+          </p>
+        </article>
+
+        <article class="card contrib-card">
+          <div class="contrib-num">05</div>
+          <h3>Artificial Intelligence &amp; The Turing Test (1950)</h3>
+          <p>
+            In his landmark paper <em>“Computing Machinery and Intelligence”</em>, Turing posed the question
+            “Can machines think?” and proposed the <strong>Imitation Game</strong> (now the Turing Test)—a behavioral
+            benchmark for machine intelligence, alongside early visionary ideas about machine learning (“child machines”).
+          </p>
+        </article>
+
+        <article class="card contrib-card">
+          <div class="contrib-num">06</div>
+          <h3>Mathematical Biology &amp; Morphogenesis (1952)</h3>
+          <p>
+            Turning to biology, Turing published <em>“The Chemical Basis of Morphogenesis”</em>, showing how two
+            interacting chemicals (an activator and an inhibitor) diffusing at different rates naturally produce
+            stripes, spots, and spirals—known today as <strong>Turing patterns</strong> in developmental biology.
+          </p>
+        </article>
+      </div>
+
+      <!-- Interactive Chronological Timeline -->
+      <div class="card timeline-card">
+        <div class="card-head">
+          <div>
+            <h2>Chronological Life &amp; Legacy Timeline</h2>
+            <p class="card-sub">Explore the pivotal chapters of Alan Turing’s life and lasting recognition.</p>
+          </div>
+          <div class="timeline-filters" id="timeline-filters">
+            <button class="filter-btn active" data-era="all" type="button">All Eras</button>
+            <button class="filter-btn" data-era="early" type="button">Early &amp; Cambridge</button>
+            <button class="filter-btn" data-era="war" type="button">Wartime Cryptanalysis</button>
+            <button class="filter-btn" data-era="computing" type="button">Computing &amp; AI</button>
+            <button class="filter-btn" data-era="legacy" type="button">Legacy &amp; Honors</button>
+          </div>
+        </div>
+        <div class="timeline-list" id="timeline-list"></div>
+      </div>
+
+      <!-- Back to Simulator CTA -->
+      <div class="card cta-banner">
+        <div>
+          <h3>Experience Turing’s 1936 Invention in Action</h3>
+          <p>Step through classic problems on an animated Turing Machine tape with live explanations.</p>
+        </div>
+        <button class="btn btn-accent" id="btn-go-simulator" type="button">Open TM Simulator →</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-credit">
+        <strong>Developed by Gururaj Surampalli</strong>
+        <span class="footer-note">Turing Machine Problem Animator &amp; Computing History Tribute</span>
+      </div>
+      <div class="footer-stats">
+        <span>Unique Users Visited: <strong id="footer-unique-visitors">—</strong></span>
+        <span class="sep">·</span>
+        <span>Total Page Visits: <strong id="footer-total-visits">—</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="tm-engine.js"></script>
+  <script src="tm-problems.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
